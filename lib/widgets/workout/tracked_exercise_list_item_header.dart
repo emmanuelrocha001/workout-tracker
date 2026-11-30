@@ -16,6 +16,7 @@ import '../helper.dart';
 class TrackedExerciseListItemHeader extends StatelessWidget {
   final TrackedExerciseDto trackedExercise;
   final Function(int) onReorder;
+  final Function() onMoveTrackedExerciseToNextSpot;
   final Function() onReplaceExercise;
 
   const TrackedExerciseListItemHeader({
@@ -23,6 +24,7 @@ class TrackedExerciseListItemHeader extends StatelessWidget {
     required this.trackedExercise,
     required this.onReorder,
     required this.onReplaceExercise,
+    required this.onMoveTrackedExerciseToNextSpot,
   });
 
   void _showExerciseDetailsWithHistory({
@@ -139,6 +141,11 @@ class TrackedExerciseListItemHeader extends StatelessWidget {
                   label: 'REPLACE',
                   onPressed: onReplaceExercise,
                 ),
+              DefaultMenuItemButton(
+                icon: Icons.keyboard_double_arrow_up_rounded,
+                label: 'MOVE NEXT',
+                onPressed: onMoveTrackedExerciseToNextSpot,
+              ),
               DefaultMenuItemButton(
                 icon: Icons.keyboard_arrow_up_rounded,
                 label: 'MOVE UP',

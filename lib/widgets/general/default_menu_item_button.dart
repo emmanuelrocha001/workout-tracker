@@ -9,6 +9,7 @@ class DefaultMenuItemButton extends StatelessWidget {
   final Color? labelColor;
   final bool showBorder;
   final Function()? onPressed;
+  final Function(int)? onLongPress;
 
   const DefaultMenuItemButton({
     super.key,
@@ -17,6 +18,7 @@ class DefaultMenuItemButton extends StatelessWidget {
     this.iconColor,
     this.labelColor,
     this.onPressed,
+    this.onLongPress,
     this.showBorder = true,
   });
 

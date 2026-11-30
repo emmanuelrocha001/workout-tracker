@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:workout_tracker/widgets/general/default_container.dart';
 
@@ -269,6 +270,20 @@ class WorkoutHistoryListItem extends StatelessWidget {
     navigateToWorkout();
   }
 
+  void _copyWorkoutSummary(BuildContext context) async {
+    var duration = workout.endTime!.difference(workout.startTime!).inMinutes;
+    var hours = (duration / 60).floor();
+    var minutes = duration % 60;
+    var endDateString = DateFormat(ConfigProvider.defaulDateStampForSummary)
+        .format(workout.endTime!)
+        .toLowerCase();
+    var summary = 'RepPal - $endDateString\n'
+        '🕐 ${hours}h ${minutes}m'
+        '🏋️ ${workout.getTotalWeight()} ${isMetricSystemSelected ? "kg" : "lb"}'
+        '🏃 ${workout.getTotalDistance()} ${isMetricSystemSelected ? "km" : "mi"}';
+    await Clipboard.setData(ClipboardData(text: summary));
+  }
+
   @override
   Widget build(BuildContext context) {
     var endTimeString =
@@ -360,6 +375,13 @@ class WorkoutHistoryListItem extends StatelessWidget {
                           context: context,
                           startAsNew: true,
                         );
+                      },
+                    ),
+                    DefaultMenuItemButton(
+                      icon: Icons.copy_all_rounded,
+                      label: 'SUMMARY',
+                      onPressed: () async {
+                        _copyWorkoutSummary(context);
                       },
                     ),
                     DefaultMenuItemButton(

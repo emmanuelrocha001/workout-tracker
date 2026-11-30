@@ -20,6 +20,7 @@ class TrackedExerciseListItem extends StatelessWidget {
   final TrackedExerciseDto trackedExercise;
   final bool isCollapsed;
   final Function(int) onReorder;
+  final Function() onMoveTrackedExerciseToNextSpot;
   final Function(String, bool) setCollapsedStatus;
   final bool isMetricSystemSelected;
   const TrackedExerciseListItem({
@@ -29,6 +30,7 @@ class TrackedExerciseListItem extends StatelessWidget {
     required this.isCollapsed,
     required this.onReorder,
     required this.setCollapsedStatus,
+    required this.onMoveTrackedExerciseToNextSpot,
   });
 
   void onReplaceExercise({
@@ -97,6 +99,8 @@ class TrackedExerciseListItem extends StatelessWidget {
                   TrackedExerciseListItemHeader(
                     trackedExercise: trackedExercise,
                     onReorder: onReorder,
+                    onMoveTrackedExerciseToNextSpot:
+                        onMoveTrackedExerciseToNextSpot,
                     onReplaceExercise: () =>
                         onReplaceExercise(context: context),
                   ),

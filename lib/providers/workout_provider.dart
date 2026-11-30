@@ -680,6 +680,35 @@ class WorkoutProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void moveTrackedExerciseToNextSpot(int oldIndex) {
+    if (_inProgressWorkout == null ||
+        oldIndex < 0 ||
+        oldIndex >= _inProgressWorkout!.exercises.length) {
+      return;
+    }
+
+    var newIndex = oldIndex;
+    for (var i = oldIndex - 1; i >= 0; i--) {
+      if (_inProgressWorkout!.exercises[i].areSetsLogged()) {
+        newIndex = i;
+        newIndex = i + 1 >= _inProgressWorkout!.exercises.length
+            ? _inProgressWorkout!.exercises.length - 1
+            : i + 1;
+        break;
+      }
+    }
+
+    if (oldIndex == newIndex) {
+      return;
+    }
+
+    var temp = _inProgressWorkout!.exercises[oldIndex];
+    _inProgressWorkout!.exercises.removeAt(oldIndex);
+    _inProgressWorkout!.exercises.insert(newIndex, temp);
+    _saveInProgressWorkout();
+    notifyListeners();
+  }
+
   void reorderTrackedExercises(int oldIndex, int newIndex) {
     if (_inProgressWorkout == null) {
       return;

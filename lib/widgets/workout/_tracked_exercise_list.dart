@@ -70,6 +70,16 @@ class _TrackedExerciseListState extends State<TrackedExerciseList> {
     }
   }
 
+  void onMoveTrackedExerciseToNextSpot(int oldIndex) {
+    try {
+      var exerciseProvider =
+          Provider.of<WorkoutProvider>(context, listen: false);
+      exerciseProvider.moveTrackedExerciseToNextSpot(oldIndex);
+    } catch (e) {
+      print('from catch ${e}');
+    }
+  }
+
   void onReorder(int oldIndex, int newIndex) {
     print('${oldIndex} ${newIndex}');
     try {
@@ -192,6 +202,8 @@ class _TrackedExerciseListState extends State<TrackedExerciseList> {
                   // -1 means move up, 1 means move down
                   onReorder(index, index + increment);
                 },
+                onMoveTrackedExerciseToNextSpot: () =>
+                    onMoveTrackedExerciseToNextSpot(index),
                 setCollapsedStatus: setCollapsedStatus,
                 trackedExercise: trackedExercises[index],
                 isMetricSystemSelected: configProvider.isMetricSystemSelected,
