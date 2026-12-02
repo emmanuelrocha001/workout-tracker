@@ -37,43 +37,6 @@ class TrackedExerciseList extends StatefulWidget {
 class _TrackedExerciseListState extends State<TrackedExerciseList> {
   final ScrollController _scrollController = ScrollController();
   bool onReorderInProgress = false;
-  GlobalKey? pendingScrollKey;
-  Map<String, GlobalKey> trackedExerciseKeys = {};
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-
-    if (pendingScrollKey != null) {
-      final pendingScrollKeyToUse = pendingScrollKey;
-      print('resetting key: $pendingScrollKeyToUse');
-      pendingScrollKey = null;
-
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || pendingScrollKeyToUse?.currentContext == null) return;
-
-        print('performing scroll to pending key: $pendingScrollKeyToUse');
-        Scrollable.ensureVisible(
-          pendingScrollKeyToUse!.currentContext!,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeInOut,
-          alignment: 0.0,
-        );
-      });
-    }
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    // debugPrint('List initialized: ${identityHashCode(this)}');
-  }
-
-  @override
-  void dispose() {
-    // debugPrint('List disposed: ${identityHashCode(this)}');
-    super.dispose();
-  }
 
   void onAddExercise() async {
     dynamic exerciseId = await Helper.showPopUp(
@@ -98,15 +61,11 @@ class _TrackedExerciseListState extends State<TrackedExerciseList> {
 
         if (exercise == null) return;
 
-        var trackedExercise = workoutProvider.addTrackedExercise(
+        workoutProvider.addTrackedExercise(
           exercise: exercise,
           autoPopulateWorkoutFromSetsHistory:
               configProvider.autoPopulateWorkoutFromSetsHistory,
         );
-
-        if (trackedExercise != null) {
-          pendingScrollKey = trackedExerciseKeys[trackedExercise.id];
-        }
       }
     }
   }
@@ -115,12 +74,7 @@ class _TrackedExerciseListState extends State<TrackedExerciseList> {
     try {
       var exerciseProvider =
           Provider.of<WorkoutProvider>(context, listen: false);
-      var movedExercise =
-          exerciseProvider.moveTrackedExerciseToNextSpot(oldIndex);
-
-      if (movedExercise != null) {
-        pendingScrollKey = trackedExerciseKeys[movedExercise.id];
-      }
+      exerciseProvider.moveTrackedExerciseToNextSpot(oldIndex);
     } catch (e) {
       print('from catch ${e}');
     }
@@ -131,11 +85,7 @@ class _TrackedExerciseListState extends State<TrackedExerciseList> {
     try {
       var exerciseProvider =
           Provider.of<WorkoutProvider>(context, listen: false);
-      var movedExercise =
-          exerciseProvider.reorderTrackedExercises(oldIndex, newIndex);
-      if (movedExercise != null) {
-        pendingScrollKey = trackedExerciseKeys[movedExercise.id];
-      }
+      exerciseProvider.reorderTrackedExercises(oldIndex, newIndex);
     } catch (e) {
       print('from catch ${e}');
     }
@@ -198,17 +148,7 @@ class _TrackedExerciseListState extends State<TrackedExerciseList> {
     var workoutProvider = Provider.of<WorkoutProvider>(
       context,
     );
-    // debugPrint('List building: ${identityHashCode(this)}');
     var trackedExercises = workoutProvider.trackedExercises;
-    for (var exercise in trackedExercises) {
-      if (!trackedExerciseKeys.containsKey(exercise.id)) {
-        trackedExerciseKeys[exercise.id] = GlobalKey();
-      }
-    }
-    // String trackedExerciseGlobalKeys = trackedExercises
-    //     .map((e) => trackedExerciseKeys[e.id]!.toString())
-    //     .join(',');
-    // print('trackedExerciseGlobalKeys: $trackedExerciseGlobalKeys');
     var title = DateFormat(ConfigProvider.simpleDateFormat)
         .format(DateTime.now())
         .toUpperCase();
@@ -254,20 +194,10 @@ class _TrackedExerciseListState extends State<TrackedExerciseList> {
           },
           padding: const EdgeInsets.symmetric(
               vertical: ConfigProvider.defaultSpace / 2),
-          children: List<Widget>.generate(
-            trackedExercises.length,
-            (index) {
-              final trackedExercise = trackedExercises[index];
-
-              // debugPrint(
-              //   'Building exercise: ${trackedExercise.id} '
-              //   'index: $index '
-              //   'key: ${trackedExerciseKeys[trackedExercise.id]} '
-              //   'parentList: ${identityHashCode(this)}',
-              // );
-
-              return TrackedExerciseListItem(
-                key: trackedExerciseKeys[trackedExercise.id],
+          children: <Widget>[
+            for (int index = 0; index < trackedExercises.length; index++)
+              TrackedExerciseListItem(
+                key: ValueKey(trackedExercises[index].id),
                 onReorder: (int increment) {
                   // -1 means move up, 1 means move down
                   onReorder(index, index + increment);
@@ -275,17 +205,16 @@ class _TrackedExerciseListState extends State<TrackedExerciseList> {
                 onMoveTrackedExerciseToNextSpot: () =>
                     onMoveTrackedExerciseToNextSpot(index),
                 setCollapsedStatus: setCollapsedStatus,
-                trackedExercise: trackedExercise,
+                trackedExercise: trackedExercises[index],
                 isMetricSystemSelected: configProvider.isMetricSystemSelected,
                 // Tracked exercise will show as collapsed if:
                 // 1. A reorder is in progress.
                 // 2. The tracked exercise is collapsed manually.
-                // 3. The tracked exercise auto collapses when all sets are logged.
+                // 3. The tracked exercise auto collapses when all sets are logged
                 isCollapsed: onReorderInProgress ||
-                    (trackedExercise.isCollapsed ?? false),
-              );
-            },
-          ),
+                    (trackedExercises[index].isCollapsed ?? false),
+              ),
+          ],
         ),
       ),
       padding: 115.0,
