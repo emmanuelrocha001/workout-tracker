@@ -88,7 +88,7 @@ class WorkoutProvider extends ChangeNotifier {
     // erocha TODO - account for tracked exercise slots which have no exercise
     try {
       var cachedEncodedValue = _cache?.getString(_inProgressWorkoutKey);
-      print('cached in progress workout: $cachedEncodedValue');
+      // print('cached in progress workout: $cachedEncodedValue');
       if (cachedEncodedValue != null) {
         _inProgressWorkout =
             WorkoutDto.fromJson(jsonDecode(cachedEncodedValue));
@@ -573,12 +573,12 @@ class WorkoutProvider extends ChangeNotifier {
     return [..._inProgressWorkout!.exercises];
   }
 
-  void addTrackedExercise({
+  TrackedExerciseDto? addTrackedExercise({
     required ExerciseDto exercise,
     bool autoPopulateWorkoutFromSetsHistory = false,
   }) {
     if (_inProgressWorkout == null) {
-      return;
+      return null;
     }
 
     print("from add exercise ${exercise.id}");
@@ -611,6 +611,7 @@ class WorkoutProvider extends ChangeNotifier {
     _inProgressWorkout!.setAreTrackedExercisesLogged();
     _saveInProgressWorkout();
     notifyListeners();
+    return trackedExercise;
   }
 
   ResDto replaceTrackedExercise({
@@ -680,11 +681,11 @@ class WorkoutProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void moveTrackedExerciseToNextSpot(int oldIndex) {
+  TrackedExerciseDto? moveTrackedExerciseToNextSpot(int oldIndex) {
     if (_inProgressWorkout == null ||
         oldIndex < 0 ||
         oldIndex >= _inProgressWorkout!.exercises.length) {
-      return;
+      return null;
     }
 
     var newIndex = oldIndex;
@@ -699,7 +700,7 @@ class WorkoutProvider extends ChangeNotifier {
     }
 
     if (oldIndex == newIndex) {
-      return;
+      return null;
     }
 
     var temp = _inProgressWorkout!.exercises[oldIndex];
@@ -707,15 +708,16 @@ class WorkoutProvider extends ChangeNotifier {
     _inProgressWorkout!.exercises.insert(newIndex, temp);
     _saveInProgressWorkout();
     notifyListeners();
+    return temp;
   }
 
-  void reorderTrackedExercises(int oldIndex, int newIndex) {
+  TrackedExerciseDto? reorderTrackedExercises(int oldIndex, int newIndex) {
     if (_inProgressWorkout == null) {
-      return;
+      return null;
     }
 
     if (oldIndex == newIndex) {
-      return;
+      return null;
     }
 
     if (newIndex >= _inProgressWorkout!.exercises.length) {
@@ -730,6 +732,7 @@ class WorkoutProvider extends ChangeNotifier {
 
     _saveInProgressWorkout();
     notifyListeners();
+    return temp;
   }
 
   bool addSetToTrackedExercise(String trackedExerciseId, SetDto set) {
