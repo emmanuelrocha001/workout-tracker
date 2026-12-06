@@ -7,81 +7,81 @@ const muscleGroups = {
     "name": "Chest",
     "startingSets": 2,
     "deloadSets": 2,
-    "color": "#2979FF"
+    "color": "#0055E9"
   },
-  "2": {"name": "Back", "startingSets": 2, "deloadSets": 2, "color": "#FF9100"},
+  "2": {"name": "Back", "startingSets": 2, "deloadSets": 2, "color": "#F57C00"},
   "3": {
     "name": "Triceps",
     "startingSets": 2,
     "deloadSets": 2,
-    "color": "#D500F9"
+    "color": "#C026D3"
   },
   "4": {
     "name": "Biceps",
     "startingSets": 3,
     "deloadSets": 2,
-    "color": "#00E5FF"
+    "color": "#0097B2"
   },
   "5": {
     "name": "Shoulders",
     "startingSets": 3,
     "deloadSets": 2,
-    "color": "#FF9ECF"
+    "color": "#E84393"
   },
   "6": {
     "name": "Quads",
     "startingSets": 2,
     "deloadSets": 2,
-    "color": "#FFE600"
+    "color": "#C49A00"
   },
   "7": {
     "name": "Glutes",
     "startingSets": 2,
     "deloadSets": 2,
-    "color": "#4A148C"
+    "color": "#651FFF"
   },
   "8": {
     "name": "Hamstrings",
     "startingSets": 1,
     "deloadSets": 2,
-    "color": "#172B85"
+    "color": "#192A78"
   },
   "9": {
     "name": "Calves",
     "startingSets": 2,
     "deloadSets": 2,
-    "color": "#FFD1A3"
+    "color": "#A84300"
   },
   "10": {
     "name": "Traps",
     "startingSets": 2,
     "deloadSets": 0,
-    "color": "#C9B6FF"
+    "color": "#9370DB"
   },
   "11": {
     "name": "Forearms",
     "startingSets": 3,
     "deloadSets": 0,
-    "color": "#A67C32"
+    "color": "#795548"
   },
-  "12": {"name": "Abs", "startingSets": 2, "deloadSets": 2, "color": "#FFF5B5"},
+  "12": {"name": "Abs", "startingSets": 2, "deloadSets": 2, "color": "#D4A843"},
   "13": {
     "name": "Full Body",
     "startingSets": 2,
     "deloadSets": 2,
-    "color": "#C21885"
+    "color": "#880E75"
   },
   "14": {
     "name": "Cardio",
     "startingSets": 2,
     "deloadSets": 2,
-    "color": "#C45100"
+    "color": "#0080A0"
   },
   "15": {
     "name": "Other",
     "startingSets": 2,
     "deloadSets": 2,
-    "color": "#90A4AE"
+    "color": "#64748B"
   },
 };
 
