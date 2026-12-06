@@ -70,6 +70,14 @@ class TrackedExerciseListItemHeader extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
+          if (reorderInProgress)
+            Icon(
+              Icons.drag_indicator_rounded,
+              size: ConfigProvider.defaultIconSize,
+              color: MuscleGroupDto.getMuscleGroupColor(
+                      trackedExercise.muscleGroupId) ??
+                  Colors.orangeAccent,
+            ),
           Container(
             constraints: BoxConstraints(
               maxWidth: Helper.getMaxContentWidth(context,
