@@ -20,6 +20,8 @@ class TrackedExerciseListItem extends StatelessWidget {
   final TrackedExerciseDto trackedExercise;
   final bool isCollapsed;
   final Function(int) onReorder;
+  final void Function() addTrackedExerciseAbove;
+  final void Function() addTrackedExerciseBelow;
   final Function() onMoveTrackedExerciseToNextSpot;
   final Function(String, bool) setCollapsedStatus;
   final bool isMetricSystemSelected;
@@ -31,6 +33,8 @@ class TrackedExerciseListItem extends StatelessWidget {
     required this.onReorder,
     required this.setCollapsedStatus,
     required this.onMoveTrackedExerciseToNextSpot,
+    required this.addTrackedExerciseAbove,
+    required this.addTrackedExerciseBelow,
   });
 
   void onReplaceExercise({
@@ -82,7 +86,10 @@ class TrackedExerciseListItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var areSetsLogged = trackedExercise.areSetsLogged();
-    var areSetsLoggedColor = areSetsLogged ? Colors.green : Colors.orangeAccent;
+    var areSetsLoggedColor = areSetsLogged
+        ? Colors.green
+        : MuscleGroupDto.getMuscleGroupColor(trackedExercise.muscleGroupId) ??
+            Colors.orangeAccent;
     return Padding(
       padding: const EdgeInsets.only(top: ConfigProvider.defaultSpace / 2),
       child: Stack(
@@ -99,6 +106,8 @@ class TrackedExerciseListItem extends StatelessWidget {
                   TrackedExerciseListItemHeader(
                     trackedExercise: trackedExercise,
                     onReorder: onReorder,
+                    addTrackedExerciseAbove: addTrackedExerciseAbove,
+                    addTrackedExerciseBelow: addTrackedExerciseBelow,
                     onMoveTrackedExerciseToNextSpot:
                         onMoveTrackedExerciseToNextSpot,
                     onReplaceExercise: () =>
@@ -244,7 +253,7 @@ class TrackedExerciseListItem extends StatelessWidget {
           //     ),
           //   ),
           // ),
-          if (!isCollapsed && trackedExercise.exercise != null)
+          if (trackedExercise.exercise != null)
             Positioned(
               bottom: 0,
               right: 0,
@@ -253,34 +262,50 @@ class TrackedExerciseListItem extends StatelessWidget {
                   right: ConfigProvider.defaultSpace,
                   top: ConfigProvider.defaultSpace * 2,
                 ),
-                child: TextButton(
-                  onPressed: () {
-                    var set = SetDto();
-                    var workoutProvider =
-                        Provider.of<WorkoutProvider>(context, listen: false);
+                child: Row(
+                  spacing: ConfigProvider.defaultSpace,
+                  children: [
+                    IconButton(
+                      icon: const Icon(
+                          // Icons.auto_graph_rounded,
+                          Icons.add_circle,
+                          color: Colors.green,
+                          size: ConfigProvider.largeIconSize),
+                      // style: _theme.iconButtonTheme.style,
+                      onPressed: addTrackedExerciseBelow,
+                    ),
+                    if (!isCollapsed)
+                      TextButton(
+                        onPressed: () {
+                          var set = SetDto();
+                          var workoutProvider = Provider.of<WorkoutProvider>(
+                              context,
+                              listen: false);
 
-                    workoutProvider.addSetToTrackedExercise(
-                        trackedExercise.id, set);
-                  },
-                  style: TextButton.styleFrom(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(
-                        ConfigProvider.defaultSpace / 2,
+                          workoutProvider.addSetToTrackedExercise(
+                              trackedExercise.id, set);
+                        },
+                        style: TextButton.styleFrom(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(
+                              ConfigProvider.defaultSpace / 2,
+                            ),
+                          ),
+                          backgroundColor: ConfigProvider.backgroundColorSolid,
+                          side: const BorderSide(
+                            color: ConfigProvider.mainColor,
+                            width: 2,
+                          ),
+                          visualDensity: VisualDensity.compact,
+                        ),
+                        child: Text(
+                          "ADD SET",
+                          style: TextStyleTemplates.smallBoldTextStyle(
+                            ConfigProvider.mainColor,
+                          ),
+                        ),
                       ),
-                    ),
-                    backgroundColor: ConfigProvider.backgroundColorSolid,
-                    side: const BorderSide(
-                      color: ConfigProvider.mainColor,
-                      width: 2,
-                    ),
-                    visualDensity: VisualDensity.compact,
-                  ),
-                  child: Text(
-                    "ADD SET",
-                    style: TextStyleTemplates.smallBoldTextStyle(
-                      ConfigProvider.mainColor,
-                    ),
-                  ),
+                  ],
                 ),
               ),
             ),

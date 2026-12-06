@@ -18,6 +18,8 @@ class TrackedExerciseListItemHeader extends StatelessWidget {
   final Function(int) onReorder;
   final Function() onMoveTrackedExerciseToNextSpot;
   final Function() onReplaceExercise;
+  final void Function() addTrackedExerciseAbove;
+  final void Function() addTrackedExerciseBelow;
 
   const TrackedExerciseListItemHeader({
     super.key,
@@ -25,6 +27,8 @@ class TrackedExerciseListItemHeader extends StatelessWidget {
     required this.onReorder,
     required this.onReplaceExercise,
     required this.onMoveTrackedExerciseToNextSpot,
+    required this.addTrackedExerciseAbove,
+    required this.addTrackedExerciseBelow,
   });
 
   void _showExerciseDetailsWithHistory({
@@ -141,9 +145,23 @@ class TrackedExerciseListItemHeader extends StatelessWidget {
                   label: 'REPLACE',
                   onPressed: onReplaceExercise,
                 ),
+              // DefaultMenuItemButton(
+              //   icon: Icons.keyboard_arrow_up_rounded,
+              //   label: 'ADD ABOVE',
+              //   onPressed: () {
+              //     addTrackedExerciseAbove();
+              //   },
+              // ),
+              // DefaultMenuItemButton(
+              //   icon: Icons.keyboard_arrow_down_rounded,
+              //   label: 'ADD BELOW',
+              //   onPressed: () {
+              //     addTrackedExerciseBelow();
+              //   },
+              // ),
               DefaultMenuItemButton(
                 icon: Icons.keyboard_double_arrow_up_rounded,
-                label: 'MOVE NEXT',
+                label: 'MOVE UP NEXT',
                 onPressed: onMoveTrackedExerciseToNextSpot,
               ),
               DefaultMenuItemButton(

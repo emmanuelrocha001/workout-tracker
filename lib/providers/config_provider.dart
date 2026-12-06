@@ -190,6 +190,7 @@ class ConfigProvider extends ChangeNotifier {
   static const xxLargeFontSize = 64.0;
   static const defaultIconSize = 26.0;
   static const mediumIconSize = 22.0;
+  static const largeIconSize = 32.0;
   static const smallIconSize = 18.0;
 
   // SPACING

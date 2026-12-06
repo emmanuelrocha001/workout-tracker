@@ -576,6 +576,7 @@ class WorkoutProvider extends ChangeNotifier {
   TrackedExerciseDto? addTrackedExercise({
     required ExerciseDto exercise,
     bool autoPopulateWorkoutFromSetsHistory = false,
+    int? referenceIndex,
   }) {
     if (_inProgressWorkout == null) {
       return null;
@@ -605,7 +606,13 @@ class WorkoutProvider extends ChangeNotifier {
         }
       }
       print("from add exercise ${trackedExercise.id}");
-      _inProgressWorkout!.exercises.add(trackedExercise);
+      if (referenceIndex != null &&
+          referenceIndex >= 0 &&
+          referenceIndex < _inProgressWorkout!.exercises.length) {
+        _inProgressWorkout!.exercises.insert(referenceIndex, trackedExercise);
+      } else {
+        _inProgressWorkout!.exercises.add(trackedExercise);
+      }
     }
 
     _inProgressWorkout!.setAreTrackedExercisesLogged();
@@ -695,6 +702,9 @@ class WorkoutProvider extends ChangeNotifier {
         newIndex = i + 1 >= _inProgressWorkout!.exercises.length
             ? _inProgressWorkout!.exercises.length - 1
             : i + 1;
+        break;
+      } else if (i == 0) {
+        newIndex = 0;
         break;
       }
     }
