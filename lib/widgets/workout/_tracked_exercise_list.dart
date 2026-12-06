@@ -36,7 +36,8 @@ class TrackedExerciseList extends StatefulWidget {
 
 class _TrackedExerciseListState extends State<TrackedExerciseList> {
   final ScrollController _scrollController = ScrollController();
-  bool onReorderInProgress = false;
+  bool reorderInProgress = false;
+
   String? pendingScrollExerciseId;
   Map<String, GlobalKey> trackedExerciseKeys = {};
 
@@ -145,14 +146,15 @@ class _TrackedExerciseListState extends State<TrackedExerciseList> {
     }
   }
 
-  void onReorder(int oldIndex, int newIndex) {
-    print('${oldIndex} ${newIndex}');
+  void onReorder(int oldIndex, int newIndex, {bool skipScroll = false}) {
+    print('------------------');
+    print('performing reorder from ${oldIndex} to ${newIndex}');
     try {
       var exerciseProvider =
           Provider.of<WorkoutProvider>(context, listen: false);
       var movedExercise =
           exerciseProvider.reorderTrackedExercises(oldIndex, newIndex);
-      if (movedExercise != null) {
+      if (movedExercise != null && !skipScroll) {
         pendingScrollExerciseId = movedExercise.id;
       }
     } catch (e) {
@@ -250,18 +252,22 @@ class _TrackedExerciseListState extends State<TrackedExerciseList> {
           scrollCacheExtent: const ScrollCacheExtent.pixels(20000.0),
           scrollController: _scrollController,
           proxyDecorator: proxyDecorator,
+          buildDefaultDragHandles: reorderInProgress,
           onReorderStart: (index) {
-            setState(() {
-              onReorderInProgress = true;
-            });
+            // setState(() {
+            //   onReorderInProgress = true;
+            // });
           },
           onReorderEnd: (index) {
-            Future.delayed(const Duration(milliseconds: 400), () {
-              setState(() {
-                onReorderInProgress = false;
-              });
-            });
+            // Future.delayed(const Duration(milliseconds: 400), () {
+            //   setState(() {
+            //     onReorderInProgress = false;
+            //   });
+            // });
           },
+          // onReorderItem: (int oldIndex, int newIndex) {
+          //   print('reorder from new callback item from $oldIndex to $newIndex');
+          // },
           onReorder: (int oldIndex, int newIndex) {
             print('${oldIndex} ${newIndex}');
 
@@ -270,7 +276,7 @@ class _TrackedExerciseListState extends State<TrackedExerciseList> {
               newIndex -= 1;
             }
 
-            onReorder(oldIndex, newIndex);
+            onReorder(oldIndex, newIndex, skipScroll: true);
           },
           padding: const EdgeInsets.symmetric(
               vertical: ConfigProvider.defaultSpace / 2),
@@ -280,7 +286,8 @@ class _TrackedExerciseListState extends State<TrackedExerciseList> {
               final trackedExercise = trackedExercises[index];
               return TrackedExerciseListItem(
                 key: trackedExerciseKeys[trackedExercise.id],
-                onReorder: (int increment) {
+                reorderInProgress: reorderInProgress,
+                onMove: (int increment) {
                   // -1 means move up, 1 means move down
                   onReorder(index, index + increment);
                 },
@@ -297,8 +304,7 @@ class _TrackedExerciseListState extends State<TrackedExerciseList> {
                 // 1. A reorder is in progress.
                 // 2. The tracked exercise is collapsed manually.
                 // 3. The tracked exercise auto collapses when all sets are logged.
-                isCollapsed: onReorderInProgress ||
-                    (trackedExercise.isCollapsed ?? false),
+                isCollapsed: (trackedExercise.isCollapsed ?? false),
               );
             },
           ),
@@ -458,24 +464,46 @@ class _TrackedExerciseListState extends State<TrackedExerciseList> {
                                     .inProgressWorkoutStartTime!),
                       ),
                     ),
-                    if (!workoutProvider.updatingLoggedWorkout)
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: IconButton(
-                          icon: const Icon(
-                            Icons.timer_outlined,
-                            color: ConfigProvider.mainColor,
-                            size: ConfigProvider.defaultIconSize,
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          IconButton(
+                            icon: Icon(
+                              reorderInProgress
+                                  ? Icons.menu_open_rounded
+                                  : Icons.menu,
+                              color: reorderInProgress
+                                  ? Colors.red
+                                  : ConfigProvider.mainColor,
+                              size: ConfigProvider.defaultIconSize,
+                            ),
+                            onPressed: () {
+                              setState(() {
+                                reorderInProgress = !reorderInProgress;
+                              });
+                            },
                           ),
-                          onPressed: () {
-                            Helper.showDialogForm(
-                              context: context,
-                              barrierDismissible: false,
-                              content: const Center(child: RestTimer()),
-                            );
-                          },
-                        ),
+                          if (!workoutProvider.updatingLoggedWorkout)
+                            IconButton(
+                              icon: const Icon(
+                                Icons.timer_outlined,
+                                color: ConfigProvider.mainColor,
+                                size: ConfigProvider.defaultIconSize,
+                              ),
+                              onPressed: () {
+                                Helper.showDialogForm(
+                                  context: context,
+                                  barrierDismissible: false,
+                                  content: const Center(child: RestTimer()),
+                                );
+                              },
+                            ),
+                        ],
                       ),
+                    ),
                   ],
                 ),
               ),

@@ -5,10 +5,12 @@ import '../helper.dart';
 class DefaultContainer extends StatelessWidget {
   final Widget child;
   final Function()? onTap;
+  final BorderSide? border;
   const DefaultContainer({
     super.key,
     required this.child,
     this.onTap,
+    this.border,
   });
 
   @override
@@ -25,6 +27,7 @@ class DefaultContainer extends StatelessWidget {
       ),
       color: ConfigProvider.backgroundColorSolid,
       shape: RoundedRectangleBorder(
+        side: border ?? BorderSide.none,
         borderRadius: BorderRadius.circular(ConfigProvider.defaultSpace / 2),
       ),
       elevation: 0.0,

@@ -19,22 +19,24 @@ import '../general/text_style_templates.dart';
 class TrackedExerciseListItem extends StatelessWidget {
   final TrackedExerciseDto trackedExercise;
   final bool isCollapsed;
-  final Function(int) onReorder;
+  final Function(int) onMove;
   final void Function() addTrackedExerciseAbove;
   final void Function() addTrackedExerciseBelow;
   final Function() onMoveTrackedExerciseToNextSpot;
   final Function(String, bool) setCollapsedStatus;
   final bool isMetricSystemSelected;
+  final bool reorderInProgress;
   const TrackedExerciseListItem({
     super.key,
     required this.trackedExercise,
     required this.isMetricSystemSelected,
     required this.isCollapsed,
-    required this.onReorder,
+    required this.onMove,
     required this.setCollapsedStatus,
     required this.onMoveTrackedExerciseToNextSpot,
     required this.addTrackedExerciseAbove,
     required this.addTrackedExerciseBelow,
+    required this.reorderInProgress,
   });
 
   void onReplaceExercise({
@@ -91,21 +93,27 @@ class TrackedExerciseListItem extends StatelessWidget {
         : MuscleGroupDto.getMuscleGroupColor(trackedExercise.muscleGroupId) ??
             Colors.orangeAccent;
     return Padding(
-      padding: const EdgeInsets.only(top: ConfigProvider.defaultSpace / 2),
+      padding: EdgeInsets.only(
+          top: reorderInProgress ? 0 : ConfigProvider.defaultSpace / 2),
       child: Stack(
         children: [
           Padding(
-            padding: const EdgeInsets.only(
-              top:
-                  ConfigProvider.defaultSpace + ConfigProvider.defaultSpace / 2,
-              bottom: ConfigProvider.defaultSpace * 2,
+            padding: EdgeInsets.only(
+              top: reorderInProgress
+                  ? ConfigProvider.defaultSpace / 4
+                  : ConfigProvider.defaultSpace +
+                      ConfigProvider.defaultSpace / 2,
+              bottom: reorderInProgress
+                  ? ConfigProvider.defaultSpace / 4
+                  : ConfigProvider.defaultSpace * 2,
             ),
             child: DefaultContainer(
               child: Column(
                 children: [
                   TrackedExerciseListItemHeader(
                     trackedExercise: trackedExercise,
-                    onReorder: onReorder,
+                    reorderInProgress: reorderInProgress,
+                    onMove: onMove,
                     addTrackedExerciseAbove: addTrackedExerciseAbove,
                     addTrackedExerciseBelow: addTrackedExerciseBelow,
                     onMoveTrackedExerciseToNextSpot:
@@ -113,7 +121,9 @@ class TrackedExerciseListItem extends StatelessWidget {
                     onReplaceExercise: () =>
                         onReplaceExercise(context: context),
                   ),
-                  if (!isCollapsed && trackedExercise.exercise != null)
+                  if (!reorderInProgress &&
+                      !isCollapsed &&
+                      trackedExercise.exercise != null)
                     TrackedExerciseListItemBody(
                       trackedExerciseId: trackedExercise.id,
                       isMetricSystemSelected: isMetricSystemSelected,
@@ -122,7 +132,7 @@ class TrackedExerciseListItem extends StatelessWidget {
                           .map((x) => SetDto.getCopy(x))
                           .toList(),
                     ),
-                  if (trackedExercise.exercise == null)
+                  if (!reorderInProgress && trackedExercise.exercise == null)
                     Padding(
                       padding: const EdgeInsets.only(
                         right: ConfigProvider.defaultSpace,
@@ -151,7 +161,7 @@ class TrackedExerciseListItem extends StatelessWidget {
                         ),
                       ),
                     ),
-                  if (trackedExercise.exercise != null)
+                  if (!reorderInProgress && trackedExercise.exercise != null)
                     SizedBox(
                       width: 200.0,
                       child: IconButton(
@@ -185,75 +195,44 @@ class TrackedExerciseListItem extends StatelessWidget {
               ),
             ),
           ),
-          Align(
-            alignment: Alignment.topLeft,
-            child: Padding(
-              padding: const EdgeInsets.only(left: ConfigProvider.defaultSpace),
-              child: PillContainer(
-                height: ConfigProvider.defaultSpace * 4,
-                outlineColor: areSetsLoggedColor,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      MuscleGroupDto.getMuscleGroupName(
-                        trackedExercise.muscleGroupId,
-                      ).toUpperCase(),
-                      style: TextStyleTemplates.smallBoldTextStyle(
-                        ConfigProvider.mainTextColor,
+          if (!reorderInProgress)
+            Align(
+              alignment: Alignment.topLeft,
+              child: Padding(
+                padding:
+                    const EdgeInsets.only(left: ConfigProvider.defaultSpace),
+                child: PillContainer(
+                  height: ConfigProvider.defaultSpace * 4,
+                  outlineColor: areSetsLoggedColor,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        MuscleGroupDto.getMuscleGroupName(
+                          trackedExercise.muscleGroupId,
+                        ).toUpperCase(),
+                        style: TextStyleTemplates.smallBoldTextStyle(
+                          ConfigProvider.mainTextColor,
+                        ),
                       ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: ConfigProvider.defaultSpace / 2,
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: ConfigProvider.defaultSpace / 2,
+                        ),
+                        child: Icon(
+                          areSetsLogged
+                              ? Icons.check
+                              : Icons.watch_later_outlined,
+                          color: areSetsLoggedColor,
+                          size: ConfigProvider.smallIconSize,
+                        ),
                       ),
-                      child: Icon(
-                        areSetsLogged
-                            ? Icons.check
-                            : Icons.watch_later_outlined,
-                        color: areSetsLoggedColor,
-                        size: ConfigProvider.smallIconSize,
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-          // Align(
-          //   alignment: Alignment.topRight,
-          //   child: Padding(
-          //     padding:
-          //         const EdgeInsets.only(right: ConfigProvider.defaultSpace),
-          //     child: PillContainer(
-          //       height: ConfigProvider.defaultSpace * 4,
-          //       outlineColor: ConfigProvider.mainColor,
-          //       color: ConfigProvider.backgroundColorSolid,
-          //       child: Row(
-          //         mainAxisSize: MainAxisSize.min,
-          //         children: [
-          //           IconButton(
-          //             onPressed: () {
-          //               setCollapsedStatus(
-          //                 trackedExercise.id,
-          //                 !isCollapsed,
-          //               );
-          //             },
-          //             visualDensity: VisualDensity.compact,
-          //             icon: Icon(
-          //               isCollapsed
-          //                   ? Icons.keyboard_arrow_down_rounded
-          //                   : Icons.keyboard_arrow_up_rounded,
-          //               color: ConfigProvider.mainColor,
-          //               size: ConfigProvider.mediumIconSize,
-          //             ),
-          //           ),
-          //         ],
-          //       ),
-          //     ),
-          //   ),
-          // ),
-          if (trackedExercise.exercise != null)
+          if (!reorderInProgress && trackedExercise.exercise != null)
             Positioned(
               bottom: 0,
               right: 0,
