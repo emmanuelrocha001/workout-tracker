@@ -31,6 +31,7 @@ class WorkoutHistoryListItemSummary extends StatelessWidget {
             .toUpperCase();
     // var endTimeString =
     //     DateFormat(ConfigProvider.defaultTimeFormat).format(workout.endTime!);
+    var numberFormatter = NumberFormat(ConfigProvider.commaSeparatedFormat);
 
     return Padding(
       padding: const EdgeInsets.only(
@@ -102,7 +103,7 @@ class WorkoutHistoryListItemSummary extends StatelessWidget {
                     ),
                     const SizedBox(width: ConfigProvider.defaultSpace / 2),
                     Text(
-                      '${workout.getTotalWeight()} ${isMetricSystemSelected ? "kg" : "lb"}',
+                      '${numberFormatter.format(workout.getTotalWeight())} ${isMetricSystemSelected ? "kg" : "lb"}',
                       style: TextStyleTemplates.defaultBoldTextStyle(
                         ConfigProvider.mainTextColor,
                       ),
@@ -115,7 +116,7 @@ class WorkoutHistoryListItemSummary extends StatelessWidget {
                     ),
                     const SizedBox(width: ConfigProvider.defaultSpace / 2),
                     Text(
-                      '${workout.getTotalDistance()} ${isMetricSystemSelected ? "km" : "mi"}',
+                      '${numberFormatter.format(workout.getTotalDistance())} ${isMetricSystemSelected ? "km" : "mi"}',
                       style: TextStyleTemplates.defaultBoldTextStyle(
                         ConfigProvider.mainTextColor,
                       ),

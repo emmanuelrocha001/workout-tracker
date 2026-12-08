@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:flutter/services.dart';
-
+import '../models/workout_dto.dart';
 import 'package:provider/provider.dart';
 import '../web-helper/web_helper.dart';
 
@@ -12,6 +13,32 @@ import '../providers/config_provider.dart';
 import './general/text_style_templates.dart';
 
 class Helper {
+  static Future<void> copyWorkoutSummaryToClipboard(
+      List<WorkoutDto> workouts, bool isMetricSystemSelected) async {
+    int totalDuration = 0;
+    double totalWeight = 0;
+    double totalDistance = 0;
+    var dateString = DateFormat(ConfigProvider.defaulDateStampForSummary)
+        .format(workouts.first.endTime!);
+
+    for (var workout in workouts) {
+      totalDuration += workout.getTotalDurationInMinutes();
+      totalWeight += workout.getTotalWeight();
+      totalDistance += workout.getTotalDistance();
+    }
+
+    var hours = (totalDuration / 60).floor();
+    var minutes = totalDuration % 60;
+
+    var numberFormatter = NumberFormat(ConfigProvider.commaSeparatedFormat);
+
+    var summary = 'RepPal - $dateString\n'
+        '🕐 ${hours}h ${minutes}m'
+        '🏋️ ${numberFormatter.format(totalWeight)} ${isMetricSystemSelected ? "kg" : "lb"}'
+        '🏃 ${numberFormatter.format(totalDistance)} ${isMetricSystemSelected ? "km" : "mi"}';
+    await Clipboard.setData(ClipboardData(text: summary));
+  }
+
   static Future<String> getClipboardText() async {
     final data = await Clipboard.getData('text/plain');
     if (data != null && data.text != null) {

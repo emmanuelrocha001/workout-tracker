@@ -295,6 +295,17 @@ class WorkoutProvider extends ChangeNotifier {
     return [..._workoutHistory];
   }
 
+  List<WorkoutDto> get getTodaysWorkouts {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final tomorrow = DateTime(now.year, now.month, now.day + 1);
+    return _workoutHistory
+        .where((workout) =>
+            !workout.endTime!.isBefore(today) &&
+            workout.endTime!.isBefore(tomorrow))
+        .toList();
+  }
+
   WorkoutDto? get latestWorkoutHistoryEntry {
     if (_workoutHistory.isEmpty) {
       return null;

@@ -108,6 +108,28 @@ class _WorkoutHistoryState extends State<WorkoutHistory> {
               ),
             ),
             const Spacer(),
+            Align(
+              alignment: Alignment.centerRight,
+              child: Padding(
+                padding: const EdgeInsets.all(ConfigProvider.defaultSpace),
+                child: TextButton.icon(
+                  label: Text("Daily Summary",
+                      style: TextStyleTemplates.defaultBoldTextStyle(
+                          ConfigProvider.mainTextColor)),
+                  onPressed: () => Helper.copyWorkoutSummaryToClipboard(
+                      workoutProvider.getTodaysWorkouts,
+                      configProvider.isMetricSystemSelected),
+                  style: TextButton.styleFrom(
+                    visualDensity: VisualDensity.comfortable,
+                  ),
+                  icon: const Icon(
+                    Icons.copy_all_rounded,
+                    color: ConfigProvider.mainColor,
+                    size: ConfigProvider.defaultIconSize,
+                  ),
+                ),
+              ),
+            ),
           ],
         ),
       ),

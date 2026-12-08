@@ -161,6 +161,7 @@ class ConfigProvider extends ChangeNotifier {
   static const defaultTimeFormat = 'hh:mm aaa';
   static const simpleDateFormat = 'EEE, MMM d';
   static const twoDigitFormat = '00';
+  static const commaSeparatedFormat = '#,##0.##';
 
   // COLORS -------------------------->
   static const mainTextColor = Color.fromARGB(255, 0, 0, 0);

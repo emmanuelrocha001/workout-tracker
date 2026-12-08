@@ -164,4 +164,8 @@ class WorkoutDto {
       (total, exercise) => total + exercise.getTotalWeight(),
     );
   }
+
+  int getTotalDurationInMinutes() {
+    return endTime!.difference(startTime!).inMinutes;
+  }
 }

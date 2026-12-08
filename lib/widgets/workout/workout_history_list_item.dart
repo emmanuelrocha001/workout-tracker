@@ -271,17 +271,7 @@ class WorkoutHistoryListItem extends StatelessWidget {
   }
 
   void _copyWorkoutSummary(BuildContext context) async {
-    var duration = workout.endTime!.difference(workout.startTime!).inMinutes;
-    var hours = (duration / 60).floor();
-    var minutes = duration % 60;
-    var endDateString = DateFormat(ConfigProvider.defaulDateStampForSummary)
-        .format(workout.endTime!)
-        .toLowerCase();
-    var summary = 'RepPal - $endDateString\n'
-        '🕐 ${hours}h ${minutes}m'
-        '🏋️ ${workout.getTotalWeight()} ${isMetricSystemSelected ? "kg" : "lb"}'
-        '🏃 ${workout.getTotalDistance()} ${isMetricSystemSelected ? "km" : "mi"}';
-    await Clipboard.setData(ClipboardData(text: summary));
+    Helper.copyWorkoutSummaryToClipboard([workout], isMetricSystemSelected);
   }
 
   @override
