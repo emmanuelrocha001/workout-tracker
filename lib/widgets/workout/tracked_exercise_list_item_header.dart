@@ -20,6 +20,7 @@ class TrackedExerciseListItemHeader extends StatelessWidget {
   final void Function() addTrackedExerciseAbove;
   final void Function() addTrackedExerciseBelow;
   final bool reorderInProgress;
+  final bool isCollapsed;
 
   const TrackedExerciseListItemHeader({
     super.key,
@@ -30,6 +31,7 @@ class TrackedExerciseListItemHeader extends StatelessWidget {
     required this.addTrackedExerciseAbove,
     required this.addTrackedExerciseBelow,
     required this.reorderInProgress,
+    required this.isCollapsed,
   });
 
   void _showExerciseDetailsWithHistory({
@@ -50,6 +52,11 @@ class TrackedExerciseListItemHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var areSetsLogged = trackedExercise.areSetsLogged();
+    var areSetsLoggedColor = areSetsLogged
+        ? Colors.green
+        : MuscleGroupDto.getMuscleGroupColor(trackedExercise.muscleGroupId) ??
+            Colors.orangeAccent;
     var exerciseData = trackedExercise.exercise;
     return Container(
       padding: EdgeInsets.symmetric(
@@ -74,9 +81,7 @@ class TrackedExerciseListItemHeader extends StatelessWidget {
             Icon(
               Icons.drag_indicator_rounded,
               size: ConfigProvider.defaultIconSize,
-              color: MuscleGroupDto.getMuscleGroupColor(
-                      trackedExercise.muscleGroupId) ??
-                  Colors.orangeAccent,
+              color: areSetsLoggedColor,
             ),
           Container(
             constraints: BoxConstraints(
@@ -93,9 +98,7 @@ class TrackedExerciseListItemHeader extends StatelessWidget {
                       trackedExercise.muscleGroupId,
                     ).toUpperCase(),
                     style: TextStyleTemplates.smallBoldTextStyle(
-                        MuscleGroupDto.getMuscleGroupColor(
-                                trackedExercise.muscleGroupId) ??
-                            Colors.orangeAccent),
+                        areSetsLoggedColor),
                   ),
                 if (exerciseData != null)
                   Text(
@@ -128,7 +131,7 @@ class TrackedExerciseListItemHeader extends StatelessWidget {
                 _showExerciseDetailsWithHistory(context: context);
               },
             ),
-          if (reorderInProgress && exerciseData != null)
+          if (reorderInProgress && exerciseData != null && !isCollapsed)
             IconButton(
               icon: const Icon(
                 // Icons.auto_graph_rounded,
@@ -215,7 +218,7 @@ class TrackedExerciseListItemHeader extends StatelessWidget {
                 ),
               ],
             ),
-          if (reorderInProgress)
+          if (reorderInProgress && !isCollapsed)
             Padding(
               padding:
                   const EdgeInsets.only(right: ConfigProvider.defaultSpace),

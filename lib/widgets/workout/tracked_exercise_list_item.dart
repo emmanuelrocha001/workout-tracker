@@ -113,6 +113,7 @@ class TrackedExerciseListItem extends StatelessWidget {
                   TrackedExerciseListItemHeader(
                     trackedExercise: trackedExercise,
                     reorderInProgress: reorderInProgress,
+                    isCollapsed: isCollapsed,
                     onMove: onMove,
                     addTrackedExerciseAbove: addTrackedExerciseAbove,
                     addTrackedExerciseBelow: addTrackedExerciseBelow,
@@ -244,15 +245,16 @@ class TrackedExerciseListItem extends StatelessWidget {
                 child: Row(
                   spacing: ConfigProvider.defaultSpace,
                   children: [
-                    IconButton(
-                      icon: const Icon(
-                          // Icons.auto_graph_rounded,
-                          Icons.add_circle,
-                          color: Colors.green,
-                          size: ConfigProvider.largeIconSize),
-                      // style: _theme.iconButtonTheme.style,
-                      onPressed: addTrackedExerciseBelow,
-                    ),
+                    if (!isCollapsed)
+                      IconButton(
+                        icon: const Icon(
+                            // Icons.auto_graph_rounded,
+                            Icons.add_circle,
+                            color: Colors.green,
+                            size: ConfigProvider.largeIconSize),
+                        // style: _theme.iconButtonTheme.style,
+                        onPressed: addTrackedExerciseBelow,
+                      ),
                     if (!isCollapsed)
                       TextButton(
                         onPressed: () {
